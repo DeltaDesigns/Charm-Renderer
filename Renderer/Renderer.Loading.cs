@@ -13,6 +13,7 @@ public partial class CharmRenderer
     // TODO? Move these to RenderWorld
     public void LoadStatic(FileHash hash)
     {
+        StopCinematic();
         World?.Dispose();
 
         var staticMesh = FileResourcer.Get().GetFile<StaticMesh>(hash, shouldCache: false);
@@ -24,6 +25,7 @@ public partial class CharmRenderer
 
     public void LoadEntity(Entity entity)
     {
+        StopCinematic();
         World?.Dispose();
         GroupVisibility.Clear();
 
@@ -62,6 +64,7 @@ public partial class CharmRenderer
 
     public void LoadInvestmentItem(InventoryItem item)
     {
+        StopCinematic();
         World?.Dispose();
         EntityObjectChannels = new(item);
 
@@ -206,6 +209,7 @@ public partial class CharmRenderer
 
     public void LoadInvestmentItems(IEnumerable<InventoryItem> items)
     {
+        StopCinematic();
         World?.Dispose();
         EntityObjectChannels = new();
 

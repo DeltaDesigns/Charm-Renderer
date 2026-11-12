@@ -1293,16 +1293,26 @@
                                         <ItemsControl x:Name="ObjectChannelsEditor" Margin="20,0,20,10">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <UniformGrid
-                                                        Margin="0,2,0,2"
-                                                        Columns="2"
-                                                        Rows="1">
-                                                        <TextBlock
-                                                            Margin="0,0,10,0"
-                                                            Foreground="White"
-                                                            Text="{Binding Key, Converter={StaticResource ChannelHashToString}}" />
-                                                        <local:Vector4Editor DataContext="{Binding Value}" />
-                                                    </UniformGrid>
+                                                    <VirtualizingStackPanel Margin="0,2,0,2">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="200" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <TextBlock
+                                                                Margin="0,0,10,0"
+                                                                HorizontalAlignment="Stretch"
+                                                                Foreground="White"
+                                                                Text="{Binding Key, Converter={StaticResource ChannelHashToString}}" />
+
+                                                            <local:Vector4Editor
+                                                                Grid.Column="1"
+                                                                HorizontalAlignment="Left"
+                                                                DataContext="{Binding Value}" />
+                                                        </Grid>
+
+                                                    </VirtualizingStackPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

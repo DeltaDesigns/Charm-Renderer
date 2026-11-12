@@ -142,6 +142,7 @@ public class ObjectChannels
         SetObjectChannel(2786922960, Vector4.Zero); // belmon shield
         SetObjectChannel(0xFB9CD72C, Vector4.Zero); // trials metal color
         SetObjectChannel(0x0B319FE0, Vector4.Zero);
+        SetObjectChannel(0x9D89CA9C, Vector4.Zero); // fake eye shadow
 
         // Taken/Taken Champion related
         SetObjectChannel(0x9A07EC23, Vector4.Zero);

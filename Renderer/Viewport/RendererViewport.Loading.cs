@@ -23,6 +23,42 @@ public partial class RendererViewport
         Renderer.Start();
     }
 
+    public void LoadCinematic(Tiger.Schema.Activity.Cinematic cinematic)
+    {
+        if (Renderer is null)
+            Initialize();
+
+        _exportAnimationsAvailable = false;
+        Renderer.Stop();
+        Renderer.LoadCinematic(cinematic);
+        Renderer.Start();
+    }
+
+    public void StopCinematic() => Renderer?.StopCinematic();
+
+    public bool CinematicPlaying
+    {
+        get => Renderer?.CurrentCinematic?.IsPlaying ?? false;
+        set
+        {
+            if (Renderer?.CurrentCinematic is not { } player)
+                return;
+
+            if (value)
+                player.Play();
+            else
+                player.Pause();
+        }
+    }
+
+    public double CinematicTime
+    {
+        get => Renderer?.CurrentCinematic?.Time ?? 0;
+        set => Renderer?.CurrentCinematic?.Seek(value);
+    }
+
+    public double CinematicDuration => Renderer?.CurrentCinematic?.Duration ?? 0;
+
     private Entity _currentEntity; // temp
     public async void LoadEntity(Entity entity, Dictionary<uint, uint>? state = null)
     {

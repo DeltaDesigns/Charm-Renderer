@@ -682,7 +682,10 @@ public class TfxBytecodeInterpreter
 
                     case TfxBytecode.PushObjectChannelVector:
                         var hash = ((TfxDataUint)_curOp.data).value;
-                        var channel = objectChannels?.Channels[hash].Vec4 ?? Vector4.One;
+                        Vec4 channel = Vector4.One;
+                        if (objectChannels is not null && objectChannels.Channels.TryGetValue(hash, out var editable))
+                            channel = editable.Vec4;
+
                         StackPush(channel);
                         break;
 

@@ -81,6 +81,7 @@ public class Externs : IDisposable
         [ExternField(0xB8)] public ShaderResourceView SpecularTintLookup { get; set; }
         [ExternField(0xC0)] public ShaderResourceView IridesenceLookup { get; set; }
 
+        [ExternField(0x1A0)] public Vector4 Unk1A0 { get; set; } = new(0f, 0f, 0f, 0f);
         [ExternField(0x1B0)] public Vector4 Unk1B0 { get; set; } = new(0f, 0f, 1f, 1f);
         [ExternField(0x1C0)] public Vector4 Unk1C0 { get; set; } = new(1f, 1f, 0f, 1f);
 

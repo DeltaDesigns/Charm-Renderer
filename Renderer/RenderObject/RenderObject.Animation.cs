@@ -81,6 +81,7 @@ public partial class RenderObject
     private bool _hasLayerRequest;
     private SkinningFrames? _baseRequest, _layerRequest;
     private bool? _baseLoopRequest;
+    private double? _baseStartTimeRequest;
     private List<AnimationStep>? _sequenceRequest;
     private readonly Queue<AnimationStep> _sequence = new(); // clips that play once the current one ends
 
@@ -312,10 +313,18 @@ public partial class RenderObject
             _hasBaseRequest = true;
             _baseRequest = frames;
             _baseLoopRequest = null;
+            _baseStartTimeRequest = null;
             _sequenceRequest = null;
             _hasActionRequest = false;
         }
         ReachedEnd = false;
+    }
+
+    public void SetAnimation(SkinningFrames? frames, double startTime)
+    {
+        SetAnimation(frames);
+        lock (_animationLock)
+            _baseStartTimeRequest = startTime;
     }
 
     #region Weapon layers
@@ -503,6 +512,7 @@ public partial class RenderObject
             _hasBaseRequest = true;
             _baseRequest = steps[0].Frames;
             _baseLoopRequest = steps[0].Loop;
+            _baseStartTimeRequest = null;
             _sequenceRequest = steps.Skip(1).ToList();
         }
     }
@@ -609,15 +619,18 @@ public partial class RenderObject
         bool hasBase, hasLayer, hasAction;
         SkinningFrames? newBase, newLayer;
         bool? baseLoop;
+        double? baseStartTime;
         List<AnimationStep>? sequence;
         List<(SkinningFrames Frames, float Chance)>? action;
         float actionBlend, actionLoopBlend;
+
         lock (_animationLock)
         {
             hasAction = _hasActionRequest;
             action = _actionRequest;
             actionBlend = _actionBlendRequest;
             actionLoopBlend = _actionLoopBlendRequest;
+
             _hasActionRequest = false;
             _actionRequest = null;
 
@@ -626,7 +639,10 @@ public partial class RenderObject
             newBase = _baseRequest;
             newLayer = _layerRequest;
             baseLoop = _baseLoopRequest;
+            baseStartTime = _baseStartTimeRequest;
             sequence = _sequenceRequest;
+
+            _baseStartTimeRequest = null;
             _hasBaseRequest = _hasLayerRequest = false;
             _baseRequest = _layerRequest = null;
             _baseLoopRequest = null;
@@ -638,6 +654,7 @@ public partial class RenderObject
             _sequence.Clear();
             _actionChoices = action is { Count: > 0 } ? action : null;
             _actionLoopBlend = actionLoopBlend;
+
             if (_actionChoices != null)
                 StartActionClip(renderer, PickActionClip(), actionBlend);
         }
@@ -654,6 +671,9 @@ public partial class RenderObject
             else
             {
                 StartAnimation(renderer, newBase);
+                if (baseStartTime.HasValue)
+                    _time = Math.Max(0, baseStartTime.Value);
+
                 if (baseLoop.HasValue)
                 {
                     LoopAnimation = baseLoop.Value;

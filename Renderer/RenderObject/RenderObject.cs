@@ -155,6 +155,7 @@ public partial class RenderObject : GpuResource
         if (Owner is null)
             return;
 
+        Visible = Owner.Visible;
         IsChild = Owner.IsChild;
         AttachParent = Owner.AttachParent;
         AttachBone = Owner.AttachBone;

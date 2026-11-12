@@ -270,6 +270,9 @@ public partial class CharmRenderer : IDisposable
         if (Camera is null)
             return;
 
+        if (_cinematicPlayer != null && _cinematicPlayer.Update(DeltaTime))
+            return;
+
         // first person
         if (Viewport.ShowFirstPerson && FollowFirstPersonCamera())
             return;
@@ -449,6 +452,7 @@ public partial class CharmRenderer : IDisposable
 
     public void DisposeMesh()
     {
+        StopCinematic();
         World?.DisposeAll();
         DefaultWorld?.DisposeAll();
         //AssetManager?.DisposeTextures();
