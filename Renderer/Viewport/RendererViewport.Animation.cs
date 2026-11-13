@@ -88,6 +88,9 @@ public partial class RendererViewport
             bool firstPerson = _animationObject?.AnimatesSubset == true;
             AnimationRigToggle.Visibility = firstPerson ? Visibility.Visible : Visibility.Collapsed;
 
+            bool isWeapon = firstPerson && _animationObject?.WeaponAnimID != null;
+            AnimationLayerWeights.Visibility = isWeapon ? Visibility.Visible : Visibility.Collapsed;
+
             if (!firstPerson)
                 AnimationRigToggle.IsChecked = false;
         }

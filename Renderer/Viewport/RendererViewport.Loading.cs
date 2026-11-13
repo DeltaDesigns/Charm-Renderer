@@ -171,6 +171,12 @@ public partial class RendererViewport
 
             switchCombo.Box.ItemsSource = entries;
             switchCombo.Box.SelectedIndex = 0;
+            if (kv.Key == EntityModelParent.DamageKey)
+            {
+                int noneIndex = entries.FindIndex(x => (uint)x.Tag == EntityModelParent.NoneValue);
+                if (noneIndex != -1)
+                    switchCombo.Box.SelectedIndex = noneIndex;
+            }
             switchCombo.Box.SelectionChanged += Switch_OnSelectionChanged;
 
             PermutationPanel.Children.Add(switchCombo);
@@ -267,7 +273,12 @@ public partial class RendererViewport
         }
 
         if (state is null || state.Count == 0)
+        {
+            if (modelParent.HasDamageNone)
+                Switch_OnSelectionChanged(this, null);
+
             return;
+        }
 
         _applyingState = true;
         try

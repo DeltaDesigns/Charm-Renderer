@@ -1031,7 +1031,8 @@
                                             Margin="0,0,0,5"
                                             HorizontalAlignment="Stretch"
                                             Background="#75000000"
-                                            ToolTip="First person walk, run and sprint bob layer weights">
+                                            ToolTip="First person walk, run and sprint bob layer weights"
+                                            Visibility="Collapsed">
                                             <Expander.Header>
                                                 <TextBlock
                                                     HorizontalAlignment="Left"

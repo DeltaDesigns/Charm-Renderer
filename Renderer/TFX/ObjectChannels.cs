@@ -63,7 +63,7 @@ public class ObjectChannels
             SetObjectChannel(0x14BDBC8F, 5f);
         }
 
-        SetObjectChannel(Helpers.Fnv1a32("damage_type"),
+        SetObjectChannel("damage_type",
             item.GetDamageType() switch
             {
                 DestinyDamageTypeEnum.Kinetic => 0.0f,
@@ -81,6 +81,11 @@ public class ObjectChannels
     public void SetObjectChannel(uint hash, float value)
     {
         SetObjectChannel(hash, new Vector4(value));
+    }
+
+    public void SetObjectChannel(string name, float value)
+    {
+        SetObjectChannel(Helpers.Fnv1a32(name), new Vector4(value));
     }
 
     public void SetObjectChannel(uint hash, Vector4 value)
@@ -131,11 +136,11 @@ public class ObjectChannels
 
     public void SetChannelDefaults()
     {
-        SetObjectChannel(Helpers.Fnv1a32("is_garbage"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("damage_reaction"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("dissolve"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("blink"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("shield_intensity"), 0f);
+        SetObjectChannel("is_garbage", 0f);
+        SetObjectChannel("damage_reaction", 0f);
+        SetObjectChannel("dissolve", 0f);
+        SetObjectChannel("blink", 0f);
+        SetObjectChannel("shield_intensity", 0f);
         SetObjectChannel(2812804675, Vector4.Zero); // interpolated_world_position
         SetObjectChannel(2046642570, Vector4.Zero); // parent.fp_iron_sight
         SetObjectChannel(286711233, Vector4.Zero); // hydra shield
@@ -165,20 +170,20 @@ public class ObjectChannels
         SetObjectChannel(0xADA8EE58, 0f);
         SetObjectChannel(0x4BD9F2B8, 0f);
         SetObjectChannel(0x50BC8D0A, 0f);
-        SetObjectChannel(Helpers.Fnv1a32("recoil_fraction"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("firing_ramp"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("weapon_firing"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("perk_fire"), 0f);
+        SetObjectChannel("recoil_fraction", 0f);
+        SetObjectChannel("firing_ramp", 0f);
+        SetObjectChannel("weapon_firing", 0f);
+        SetObjectChannel("perk_fire", 0f);
 
         // hair related
-        SetObjectChannel(Helpers.Fnv1a32("head_acceleration"), 0f);
+        SetObjectChannel("head_acceleration", 0f);
         SetObjectChannel(0x18FBF98E, 0f);
         SetObjectChannel(0xB15C7521, 0f);
         SetObjectChannel(0xCD6FA091, 0f);
 
         // touch of malice
-        SetObjectChannel(Helpers.Fnv1a32("cloth_movement"), 0f);
-        SetObjectChannel(Helpers.Fnv1a32("cloth_lr"), 0f);
+        SetObjectChannel("cloth_movement", 0f);
+        SetObjectChannel("cloth_lr", 0f);
         SetObjectChannel(0x69DF07E0, 0f);
         SetObjectChannel(0xABAE71E1, 0f);
         SetObjectChannel(0xA13F8670, 0f);
@@ -189,6 +194,10 @@ public class ObjectChannels
         // meatball
         SetObjectChannel(0x7C82925B, 0f);
         SetObjectChannel(0x597CA63, 0f);
+
+        // psion squishy head
+        SetObjectChannel("membrane_pulse", 0f);
+        SetObjectChannel("head_interpolated", 0f);
     }
 
     public void ResetAllChannels()
