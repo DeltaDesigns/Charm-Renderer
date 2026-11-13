@@ -381,7 +381,7 @@ public partial class RenderObject : GpuResource
         }
 
         var offset = TransformOffset;
-        var scale = System.Numerics.Matrix4x4.CreateScale(!skinned ? (t.Scale * offset.Scale) : t.Scale);
+        var scale = System.Numerics.Matrix4x4.CreateScale(t.Scale * offset.Scale); // offset scale = held weapon scale, 1 otherwise
         if (attachment is System.Numerics.Matrix4x4 motion)
         {
             return scale
@@ -492,39 +492,32 @@ public partial class RenderObject : GpuResource
                 lineVertices[v++] = new Vector4(px, py, pz, 1);
             }
 
-            // not the best option but it works, would be better to use MeshBuilder to make them all one mesh
+            var globalScale = GlobalTransforms[0].Scale;
+            var offsetScale = TransformOffset.Scale;
+            var point = new System.Numerics.Vector3(bx * globalScale.X * offsetScale.X, by * globalScale.Y * offsetScale.Y, bz * globalScale.Z * offsetScale.Z);
+
+            var offsetPosition = TransformOffset.Position;
+            var globalPosition = GlobalTransforms[0].Position;
+
             if (attachment is System.Numerics.Matrix4x4 motion)
             {
-                var point = new System.Numerics.Vector3(bx, by, bz);
-                var offsetPosition = TransformOffset.Position;
-
                 point = System.Numerics.Vector3.Transform(point, TransformOffset.Quaternion.ToQuat())
                         + new System.Numerics.Vector3(offsetPosition.X, offsetPosition.Y, offsetPosition.Z);
                 point = System.Numerics.Vector3.Transform(point, motion);
-
-                var globalPosition = GlobalTransforms[0].Position;
                 point = System.Numerics.Vector3.Transform(point, GlobalTransforms[0].Quaternion.ToQuat())
                         + new System.Numerics.Vector3(globalPosition.X, globalPosition.Y, globalPosition.Z);
-
-                renderer.RenderSphere(new Transform
-                {
-                    Position = point,
-                    Scale = new(0.01f),
-                }, new(0.5f, 0, 0, 1));
             }
             else
             {
-                renderer.RenderSphere(new Transform
-                {
-                    Position = new Tiger.Schema.Vector3(bx, by, bz),
-                    Scale = new(0.01f),
-                    Quaternion = GlobalTransforms[0].Quaternion
-                }, new(0.5f, 0, 0, 1), offset: new Transform
-                {
-                    Position = GlobalTransforms[0].Position + TransformOffset.Position,
-                    Quaternion = TransformOffset.Quaternion
-                });
+                point = System.Numerics.Vector3.Transform(point, GlobalTransforms[0].Quaternion.ToQuat() * TransformOffset.Quaternion.ToQuat())
+                        + new System.Numerics.Vector3(globalPosition.X + offsetPosition.X, globalPosition.Y + offsetPosition.Y, globalPosition.Z + offsetPosition.Z);
             }
+
+            renderer.RenderSphere(new Transform
+            {
+                Position = point,
+                Scale = new(0.01f),
+            }, new(0.5f, 0, 0, 1));
         }
 
         DrawLines(renderer, lineVertices, lineVertices.Length, new Vector4(1f, 0f, 0f, 1f), attachment);

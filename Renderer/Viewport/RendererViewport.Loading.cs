@@ -302,6 +302,24 @@ public partial class RendererViewport
         var activeGroups = modelParent.GetMeshGroupsWithOverrides(query, regionOverrides, variant);
         foreach (GroupToggleVM toggle in GroupToggles)
             toggle.IsChecked = activeGroups.MeshGroups.Contains(toggle.GroupIndex);
+
+        UpdateHeldScales(modelParent.AppliedState);
+    }
+
+    private void UpdateHeldScales(Dictionary<uint, uint>? state)
+    {
+        lock (Renderer.World.WorldLock)
+        {
+            foreach (var obj in Renderer.World.RenderObjects)
+            {
+                if (!obj.IsChild || obj.Entity?.Model is null || obj.AttachParent?.Entity is not Entity holder || holder != _currentEntity)
+                    continue;
+
+                float scale = obj.Entity.GetHeldScale(holder, state);
+                obj.Entity.Model.ScaleOffset = scale;
+                obj.TransformOffset = obj.TransformOffset with { Scale = new Tiger.Schema.Vector3(scale, scale, scale) };
+            }
+        }
     }
 
     #region Investment

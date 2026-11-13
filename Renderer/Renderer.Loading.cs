@@ -44,7 +44,8 @@ public partial class CharmRenderer
             childObj.TransformOffset = new Transform
             {
                 Quaternion = child.Model.RotationOffset,
-                Position = child.Model.TranslationOffset.ToVec3()
+                Position = child.Model.TranslationOffset.ToVec3(),
+                Scale = new Tiger.Schema.Vector3(child.Model.ScaleOffset, child.Model.ScaleOffset, child.Model.ScaleOffset)
             };
 
             childObj.Create(Context, World, child);

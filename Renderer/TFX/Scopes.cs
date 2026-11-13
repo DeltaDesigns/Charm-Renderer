@@ -105,7 +105,7 @@ public class TempScopes : GpuResource
         if (attachment != null)
         {
             transform =
-                Matrix4x4.CreateScale(!mesh.Material.Skinned ? (t.Scale * offset.Scale) : t.Scale) *
+                Matrix4x4.CreateScale(t.Scale * offset.Scale) *
                 Matrix4x4.CreateFromQuaternion(offset.Quaternion.ToQuat()) *
                 Matrix4x4.CreateTranslation(offset.Position) *
                 (Matrix4x4)attachment *
@@ -115,7 +115,7 @@ public class TempScopes : GpuResource
         else
         {
             transform =
-                Matrix4x4.CreateScale(!mesh.Material.Skinned ? (t.Scale * offset.Scale) : t.Scale) *
+                Matrix4x4.CreateScale(t.Scale * offset.Scale) *
                 Matrix4x4.CreateFromQuaternion(t.Quaternion.ToQuat() * offset.Quaternion.ToQuat()) *
                 Matrix4x4.CreateTranslation(t.Position + offset.Position);
         }
@@ -443,7 +443,7 @@ public class TempScopes : GpuResource
             palette.Rows = new Vector4[palette.RowCount];
         Vector4[] rows = palette.Rows;
 
-        Matrix4x4 scale = Matrix4x4.CreateScale(t.Scale);
+        Matrix4x4 scale = Matrix4x4.CreateScale(t.Scale * offset.Scale); // offset scale = held weapon scale
         for (int i = 0; i < bones; i++)
         {
             Matrix4x4 skin = Matrix4x4.Identity;
