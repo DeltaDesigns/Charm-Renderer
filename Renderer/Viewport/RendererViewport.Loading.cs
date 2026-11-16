@@ -90,8 +90,8 @@ public partial class RendererViewport
     public void CreateMeshGroups(Entity entity)
     {
         GroupToggles.Clear();
-        var parts = entity.Load(ExportDetailLevel.MostDetailed, LoadLevel.Minimal);
-        parts.AddRange(entity.GetEntityChildren()?.SelectMany(x => x.Load(ExportDetailLevel.MostDetailed, LoadLevel.Minimal)).ToList());
+        var parts = entity.LoadModel(ExportDetailLevel.MostDetailed, LoadLevel.Minimal);
+        parts.AddRange(entity.GetEntityChildren()?.SelectMany(x => x.LoadModel(ExportDetailLevel.MostDetailed, LoadLevel.Minimal)).ToList());
 
         var groupIndices = parts
             .Select(m => m.GroupIndex)
@@ -126,10 +126,10 @@ public partial class RendererViewport
         UpdatePartsVisibility();
         PermutationPanel.Children.Clear();
 
-        if (entity.ModelParent is null)
+        if (entity.ModelParent is null && entity.PhysicsModelParent is null)
             return;
 
-        var variants = CharmRenderer.IsBasic ? null : entity.ModelParent.MaterialVariants;
+        var variants = CharmRenderer.IsBasic ? null : entity.ModelParent?.MaterialVariants;
         int variantCount = variants?.Max ?? 0;
         if (variantCount != 0)
         {
@@ -152,7 +152,16 @@ public partial class RendererViewport
 
         CreateVariantCombo(entity);
 
-        var distinctValues = entity.ModelParent.GetDistinctKeyValues();
+        var distinctValues = new Dictionary<uint, List<uint>>();
+        foreach (var source in new[] { entity.ModelParent?.GetDistinctKeyValues(), entity.PhysicsModelParent?.GetDistinctKeyValues() })
+        {
+            if (source is null)
+                continue;
+
+            foreach (var (key, values) in source)
+                distinctValues[key] = distinctValues.TryGetValue(key, out var existing) ? existing.Union(values).ToList() : values;
+        }
+
         foreach (var kv in distinctValues.Where(kv => kv.Value.Count > 0 && kv.Key != EntityModelParent.PermutationKey))
         {
             ComboBoxControl switchCombo = new();
@@ -165,6 +174,7 @@ public partial class RendererViewport
             {
                 new() { Content = "All/Default", Tag = AllValue }
             };
+
             entries.AddRange(kv.Value
                 .Where(v => v != 0x871AC0EA)
                 .Select(v => new ComboBoxItem { Content = GlobalStrings.Get().GetString(v), Tag = v }));
@@ -229,7 +239,17 @@ public partial class RendererViewport
         var variants = _currentEntity.VariantMap?.Variants;
 
         // only the permutations a regions parts actually have so every region actually shows something
-        foreach (var (region, permutations) in _currentEntity.ModelParent.GetRegionPermutations())
+        var regionPermutations = new Dictionary<uint, List<uint>>();
+        foreach (var source in new[] { _currentEntity.ModelParent?.GetRegionPermutations(), _currentEntity.PhysicsModelParent?.GetRegionPermutations() })
+        {
+            if (source is null)
+                continue;
+
+            foreach (var (key, values) in source)
+                regionPermutations[key] = regionPermutations.TryGetValue(key, out var existing) ? existing.Union(values).ToList() : values;
+        }
+
+        foreach (var (region, permutations) in regionPermutations)
         {
             ComboBoxControl regionCombo = new();
             regionCombo.Text = GlobalStrings.Get().GetString(region);
@@ -263,18 +283,22 @@ public partial class RendererViewport
     private void ApplyEntityState(Dictionary<uint, uint>? state)
     {
         var modelParent = _currentEntity.ModelParent;
-        if (modelParent is null)
+        var physicsParent = _currentEntity.PhysicsModelParent;
+        if (modelParent is null && physicsParent is null)
             return;
 
-        if (modelParent.AppliedMeshGroups.Count != 0)
+        foreach (EntityPartStateParent? parent in new EntityPartStateParent?[] { modelParent, physicsParent })
         {
-            modelParent.AppliedMeshGroups = new();
-            modelParent.UpdateMeshGroups++;
+            if (parent is { AppliedMeshGroups.Count: not 0 })
+            {
+                parent.AppliedMeshGroups = new();
+                parent.UpdateMeshGroups++;
+            }
         }
 
         if (state is null || state.Count == 0)
         {
-            if (modelParent.HasDamageNone)
+            if (modelParent?.HasDamageNone == true || physicsParent?.HasDamageNone == true)
                 Switch_OnSelectionChanged(this, null);
 
             return;
@@ -317,7 +341,8 @@ public partial class RendererViewport
             return;
 
         var modelParent = _currentEntity.ModelParent;
-        if (modelParent is null)
+        var physicsParent = _currentEntity.PhysicsModelParent;
+        if (modelParent is null && physicsParent is null)
             return;
 
         EntityVariant? variant = null;
@@ -345,6 +370,11 @@ public partial class RendererViewport
                 regionOverrides[(uint)regionCombo.Box.Tag] = (uint)selected.Tag;
             }
         }
+
+        physicsParent?.GetMeshGroupsWithOverrides(query, regionOverrides, variant);
+
+        if (modelParent is null)
+            return;
 
         var activeGroups = modelParent.GetMeshGroupsWithOverrides(query, regionOverrides, variant);
         foreach (GroupToggleVM toggle in GroupToggles)

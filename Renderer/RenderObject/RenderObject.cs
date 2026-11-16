@@ -403,6 +403,9 @@ public partial class RenderObject : GpuResource
 
     private bool IsGroupVisible(CharmRenderer renderer, int groupIndex)
     {
+        if (MeshType == MeshType.Physics)
+            return StateGroups?.Contains(groupIndex) ?? Entity?.PhysicsModelParent?.IsPartEnabled(groupIndex) ?? true;
+
         return (StateGroups is null || StateGroups.Contains(groupIndex)) && renderer.GroupVisibility.IsVisible(this, groupIndex);
     }
 
@@ -412,7 +415,12 @@ public partial class RenderObject : GpuResource
         if (MaterialVariants is null)
             return;
 
-        var modelParent = MeshType == MeshType.Normal ? Entity?.ModelParent : null;
+        EntityPartStateParent? modelParent = MeshType switch
+        {
+            MeshType.Normal => Entity?.ModelParent,
+            MeshType.Physics => Entity?.PhysicsModelParent,
+            _ => null
+        };
 
         int version = renderer.GroupVisibility.Version;
         int stateVersion = modelParent?.UpdateMeshGroups ?? 0;

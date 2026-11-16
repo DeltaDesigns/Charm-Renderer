@@ -65,6 +65,14 @@ public partial class CharmRenderer
                 if (!IsBasic)
                     obj.MaterialVariants = ent.ModelParent.MaterialVariants;
             }
+
+            if (state != null && state.Count > 0 && ent.PhysicsModelParent is not null)
+            {
+                int variant = ent.VariantMap?.FindVariantIndex(state) ?? -1;
+                var physicsGroups = ent.PhysicsModelParent.EvaluateState(state, variant == -1 ? null : ent.VariantMap!.Variants[variant]);
+                foreach (var physicsObj in DefaultWorld.RenderObjects.Where(x => x.MeshType == MeshType.Physics && x.Entity == ent))
+                    physicsObj.StateGroups = physicsGroups;
+            }
         }
 
 

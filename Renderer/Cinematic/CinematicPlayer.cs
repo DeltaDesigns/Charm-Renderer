@@ -213,7 +213,7 @@ public sealed class CinematicPlayer : IDisposable
         }
         catch (Exception e)
         {
-            Log.Error($"Couldnt build the animation {actor.Clip?.Hash} of cinematic actor {actor.DisplayName}: {e.Message}");
+            Log.Error($"Couldnt build animation {actor.Clip?.Hash} for actor {actor.DisplayName}: {e.Message}");
             return null;
         }
     }
