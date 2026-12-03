@@ -62,6 +62,14 @@ public class InvestmentData : GpuResource
                 StructureByteStride = 0
             });
             _hasData = true;
+
+            if (item.OverrideShader is not null)
+            {
+                if (!item.OverrideShader.IsLoaded())
+                    item.OverrideShader.Load(true);
+
+                CreateCustomDyes(context, item.OverrideShader);
+            }
         }
         else
         {
@@ -154,6 +162,7 @@ public class InvestmentData : GpuResource
             if (dyes.Count == 0)
             {
                 Log.Debug("Shader contains no dyes");
+                _isChangingDyes = false;
                 return;
             }
 
@@ -172,12 +181,11 @@ public class InvestmentData : GpuResource
             }
             else
             {
-                if (InvestmentDye0 is not null)
-                    InvestmentDye0.Dye = new(dyes[InvestmentDye0.ChannelHash].TagData, context);
-                if (InvestmentDye1 is not null)
-                    InvestmentDye1.Dye = new(dyes[InvestmentDye1.ChannelHash].TagData, context);
-                if (InvestmentDye2 is not null)
-                    InvestmentDye2.Dye = new(dyes[InvestmentDye2.ChannelHash].TagData, context);
+                foreach (var slot in new[] { InvestmentDye0, InvestmentDye1, InvestmentDye2 })
+                {
+                    if (slot is not null && dyes.TryGetValue(slot.ChannelHash, out Dye dye))
+                        slot.Dye = new(dye.TagData, context);
+                }
             }
 
             _isChangingDyes = false;

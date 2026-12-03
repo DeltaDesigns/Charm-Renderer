@@ -141,6 +141,7 @@ public class ObjectChannels
         SetObjectChannel("dissolve", 0f);
         SetObjectChannel("blink", 0f);
         SetObjectChannel("shield_intensity", 0f);
+        SetObjectChannel("tear_intensity", 0f);
         SetObjectChannel(2812804675, Vector4.Zero); // interpolated_world_position
         SetObjectChannel(2046642570, Vector4.Zero); // parent.fp_iron_sight
         SetObjectChannel(286711233, Vector4.Zero); // hydra shield
